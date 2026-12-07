@@ -1,5 +1,6 @@
 require('dotenv').config();
 const express = require('express');
+const cors = require('cors');
 const mongoose = require('mongoose');
 const User = require('./models/User');
 
@@ -18,6 +19,12 @@ if (mongoURI) {
 } else {
     console.log('გაფრთხილება: MONGODB_URI არ არის მითითებული .env ფაილში');
 }
+
+const allowedOrigins = ['http://localhost:5173'];
+
+app.use(cors({
+    origin: allowedOrigins
+}));
 
 app.use(express.json());
 
