@@ -3,6 +3,8 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const User = require('./models/User');
+const authRoutes = require('./routes/auth');
+const authenticateToken = require('./middleware/auth');
 
 const app = express();
 const port = process.env.PORT || 3001;
@@ -34,6 +36,12 @@ app.use((req, res, next) => {
     console.log(`[${time}] ${req.method} ${req.originalUrl}`);
     next();
 });
+
+// ავტორიზაციისა და რეგისტრაციის როუტები
+app.use('/api/auth', authRoutes);
+
+// ავტორიზაციის გარდი: /api/users მეთოდებზე წვდომა მხოლოდ დალოგინებულ მომხმარებლებს
+app.use('/api/users', authenticateToken);
 
 // 1. ყველა იუზერის წამოღება (მაქსიმუმ 20 იუზერი ერთ ჯერზე)
 app.get('/api/users', async (req, res) => {
