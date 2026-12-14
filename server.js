@@ -4,6 +4,7 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 const User = require('./models/User');
 const authRoutes = require('./routes/auth');
+const todoRoutes = require('./routes/todos');
 const authenticateToken = require('./middleware/auth');
 
 const app = express();
@@ -22,7 +23,9 @@ if (mongoURI) {
     console.log('გაფრთხილება: MONGODB_URI არ არის მითითებული .env ფაილში');
 }
 
-const allowedOrigins = ['http://localhost:5173'];
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',').map(origin => origin.trim())
+    : ['http://localhost:5173'];
 
 app.use(cors({
     origin: allowedOrigins
@@ -39,6 +42,9 @@ app.use((req, res, next) => {
 
 // ავტორიზაციისა და რეგისტრაციის როუტები
 app.use('/api/auth', authRoutes);
+
+// Todo ამოცანების როუტები (Gemini ინტეგრაციით)
+app.use('/api/todos', todoRoutes);
 
 // ავტორიზაციის გარდი: /api/users მეთოდებზე წვდომა მხოლოდ დალოგინებულ მომხმარებლებს
 app.use('/api/users', authenticateToken);
